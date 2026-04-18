@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: la-flora-db
+    environment:
+      POSTGRES_DB: la_flora
+      POSTGRES_USER: laflora_user
+      POSTGRES_PASSWORD: laflora_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laflora_user -d la_flora"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - la-flora-network
+
+  # PgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: la-flora-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@laflora.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - la-flora-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: la-flora-backend
+    environment:
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: la_flora
+      DB_USER: laflora_user
+      DB_PASSWORD: laflora_password
+      JWT_SECRET: ${JWT_SECRET:-la-flora-super-secret-jwt-key-change-in-production}
+      NODE_ENV: production
+      FRONTEND_URL: http://localhost
+      UPLOAD_DIR: ./uploads
+      MAX_FILE_SIZE: 10485760
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+      WHATSAPP_API_KEY: ${WHATSAPP_API_KEY:-}
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
+      INSTAGRAM_BUSINESS_ACCOUNT_ID: ${INSTAGRAM_BUSINESS_ACCOUNT_ID:-}
+    ports:
+      - "3001:3001"
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - la-flora-network
+    restart: unless-stopped
+
+  # Frontend (Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: la-flora-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - la-flora-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+  backend_uploads:
+    driver: local
+
+networks:
+  la-flora-network:
+    driver: bridge

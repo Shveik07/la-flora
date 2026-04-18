@@ -1,0 +1,53 @@
+{
+  "short_name": "La Flora",
+  "name": "La Flora CRM - Система управления цветочным магазином",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#E91E63",
+  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "description": "CRM система для цветочного магазина: учет товаров, склад, букеты, заказы, клиенты",
+  "categories": ["business", "productivity", "shopping"],
+  "shortcuts": [
+    {
+      "name": "Новый заказ",
+      "short_name": "Заказ",
+      "description": "Создать новый заказ",
+      "url": "/orders/new",
+      "icons": [{ "src": "icon-order.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Витрина",
+      "short_name": "Витрина",
+      "description": "Посмотреть витрину букетов",
+      "url": "/showcase",
+      "icons": [{ "src": "icon-showcase.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Календарь",
+      "short_name": "Календарь",
+      "description": "Календарь заказов и смен",
+      "url": "/calendar",
+      "icons": [{ "src": "icon-calendar.png", "sizes": "96x96" }]
+    }
+  ]
+}

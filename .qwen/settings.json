@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir *)",
+      "Bash(./start.sh)",
+      "Bash(docker-compose *)",
+      "Bash(rm *)",
+      "Bash(sleep *)"
+    ]
+  },
+  "$version": 3
+}
